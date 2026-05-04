@@ -1,4 +1,4 @@
-import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { cp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 
 const root = process.cwd();
@@ -134,6 +134,7 @@ const generatedUrls = [
 
 await rm(dist, { recursive: true, force: true });
 await mkdir(dist, { recursive: true });
+await copyAssets();
 
 for (const [url, title] of [...allPages, ...generatedUrls]) {
   const customHtml = await customHtmlForUrl(url);
@@ -222,6 +223,8 @@ function oldBlogPostHtml(post) {
   const description = post.excerpt || config.description;
   const displayDate = formatDate(post.publishedDate);
   const timeToRead = post.timeToRead ? `${escapeHtml(post.timeToRead)} min read` : "";
+  const imagePath = `/assets/old-blog/${post.slug}.svg`;
+  const imageUrl = `${config.siteUrl}${imagePath}`;
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -229,6 +232,15 @@ function oldBlogPostHtml(post) {
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>${escapeHtml(post.title)} | ${escapeHtml(config.siteName)}</title>
   <meta name="description" content="${escapeHtml(description)}">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="${escapeHtml(post.title)}">
+  <meta property="og:description" content="${escapeHtml(description)}">
+  <meta property="og:url" content="${canonical}">
+  <meta property="og:image" content="${imageUrl}">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="${escapeHtml(post.title)}">
+  <meta name="twitter:description" content="${escapeHtml(description)}">
+  <meta name="twitter:image" content="${imageUrl}">
   ${isProduction ? "" : '<meta name="robots" content="noindex, nofollow">'}
   <link rel="canonical" href="${canonical}">
   <style>
@@ -246,6 +258,7 @@ function oldBlogPostHtml(post) {
     .article-wrap{max-width:880px;padding-top:44px;padding-bottom:56px}
     .crumb{font-size:.95rem;color:var(--muted);margin-bottom:28px}
     .article{background:#fff;border:1px solid var(--line);padding:clamp(22px,4vw,46px)}
+    .hero-image{display:block;width:100%;height:auto;margin:0 0 30px;border:1px solid var(--line)}
     h1{font-size:clamp(2rem,5vw,3.45rem);line-height:1.08;margin:0 0 16px;color:var(--navy)}
     .meta{display:flex;gap:12px;flex-wrap:wrap;color:var(--muted);font-size:.98rem;margin-bottom:28px}
     .excerpt{font-size:1.18rem;line-height:1.7;color:#334155;border-left:4px solid var(--red);padding-left:18px;margin:0 0 32px}
@@ -279,6 +292,7 @@ function oldBlogPostHtml(post) {
     <div class="article-wrap">
       <div class="crumb"><a href="${publicPath("/free-resources")}">Free Resources</a> / Old Blog Archive</div>
       <article class="article">
+        <img class="hero-image" src="${publicPath(imagePath)}" alt="${escapeHtml(post.title)}">
         <h1>${escapeHtml(post.title)}</h1>
         <div class="meta">
           ${displayDate ? `<span>${escapeHtml(displayDate)}</span>` : ""}
@@ -301,6 +315,15 @@ function oldBlogPostHtml(post) {
   </footer>
 </body>
 </html>`;
+}
+
+async function copyAssets() {
+  await cp(path.join(root, "content/assets"), path.join(dist, "assets"), {
+    recursive: true,
+    force: true
+  }).catch((error) => {
+    if (error.code !== "ENOENT") throw error;
+  });
 }
 
 function prepareCustomHtml(html, url) {

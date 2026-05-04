@@ -6,6 +6,7 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "check": "node scripts/check-urls.mjs",
-    "import:old-blog": "node scripts/import-old-blog.mjs"
+    "import:old-blog": "node scripts/import-old-blog.mjs",
+    "images:old-blog": "node scripts/generate-old-blog-images.mjs"
   }
 }

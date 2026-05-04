@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-label="India’s Major Defence Deals &amp; Exercises in 2025 – NDA Aspirants Must Know!">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#071b33"/>
+      <stop offset="0.58" stop-color="#102f55"/>
+      <stop offset="1" stop-color="#0a1426"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <rect x="54" y="54" width="1092" height="522" rx="0" fill="none" stroke="#ffffff" stroke-opacity=".14" stroke-width="2"/>
+  <rect x="78" y="86" width="134" height="8" fill="#d71920"/>
+  <text x="78" y="138" fill="#d7deea" font-family="Arial, Helvetica, sans-serif" font-size="28" font-weight="700" letter-spacing="3">CAVALIER BLOG ARCHIVE</text>
+  <text x="78" y="215" fill="#ffffff" font-family="Arial, Helvetica, sans-serif" font-size="54" font-weight="800">India’s Major Defence Deals &amp;</text>
+  <text x="78" y="285" fill="#ffffff" font-family="Arial, Helvetica, sans-serif" font-size="54" font-weight="800">Exercises in 2025 – NDA Aspirants</text>
+  <text x="78" y="355" fill="#ffffff" font-family="Arial, Helvetica, sans-serif" font-size="54" font-weight="800">Must Know!</text>
+  <g transform="translate(78 536)">
+    <rect x="0" y="-42" width="252" height="58" fill="#ffffff"/>
+    <text x="22" y="-4" fill="#071b33" font-family="Arial, Helvetica, sans-serif" font-size="30" font-weight="900" letter-spacing="2">CAVALIER</text>
+    <rect x="268" y="-42" width="6" height="58" fill="#d71920"/>
+    <text x="292" y="-6" fill="#d7deea" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="700">NDA | CDS | SSB</text>
+  </g>
+</svg>
