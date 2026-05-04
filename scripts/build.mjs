@@ -117,7 +117,8 @@ const dataFiles = {
   practiceNda: JSON.parse(await readFile(path.join(root, "data/practice-nda.json"), "utf8")),
   practiceCds: JSON.parse(await readFile(path.join(root, "data/practice-cds.json"), "utf8")),
   practiceSsb: JSON.parse(await readFile(path.join(root, "data/practice-ssb.json"), "utf8")),
-  defenceNews: JSON.parse(await readFile(path.join(root, "data/defence-news.json"), "utf8"))
+  defenceNews: JSON.parse(await readFile(path.join(root, "data/defence-news.json"), "utf8")),
+  oldBlog: JSON.parse(await readOptionalFile(path.join(root, "content/old-blog/posts.json")) || "[]")
 };
 
 const allPages = [...existingPages, ...categoryPages, ...fixedNewPages];
@@ -127,7 +128,8 @@ const generatedUrls = [
   ...dataFiles.practiceNda.map((item) => [item.url, `${item.date} NDA Practice`]),
   ...dataFiles.practiceCds.map((item) => [item.url, `${item.date} CDS OTA Practice`]),
   ...dataFiles.practiceSsb.map((item) => [item.url, `${item.date} SSB Practice`]),
-  ...dataFiles.defenceNews.map((item) => [item.url, item.title])
+  ...dataFiles.defenceNews.map((item) => [item.url, item.title]),
+  ...dataFiles.oldBlog.map((item) => [item.url, item.title])
 ];
 
 await rm(dist, { recursive: true, force: true });
@@ -137,6 +139,8 @@ for (const [url, title] of [...allPages, ...generatedUrls]) {
   const customHtml = await customHtmlForUrl(url);
   if (customHtml) {
     await writePage(url, prepareCustomHtml(customHtml, url));
+  } else if (url.startsWith("/post/")) {
+    await writePage(url, oldBlogPostHtml(dataFiles.oldBlog.find((post) => post.url === url)));
   } else {
     await writePage(url, pageHtml({ url, title, body: listingFor(url) }));
   }
@@ -213,6 +217,92 @@ function pageHtml({ url, title, body }) {
 </html>`;
 }
 
+function oldBlogPostHtml(post) {
+  const canonical = `${config.siteUrl}${post.url}`;
+  const description = post.excerpt || config.description;
+  const displayDate = formatDate(post.publishedDate);
+  const timeToRead = post.timeToRead ? `${escapeHtml(post.timeToRead)} min read` : "";
+  return `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>${escapeHtml(post.title)} | ${escapeHtml(config.siteName)}</title>
+  <meta name="description" content="${escapeHtml(description)}">
+  ${isProduction ? "" : '<meta name="robots" content="noindex, nofollow">'}
+  <link rel="canonical" href="${canonical}">
+  <style>
+    :root{--navy:#0d1f3a;--red:#d71920;--ink:#172033;--muted:#5f6b7a;--line:#e6e9ee;--soft:#f7f9fc}
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Arial,Helvetica,sans-serif;color:var(--ink);background:#fff}
+    a{color:#0b5cab;text-decoration:none}
+    a:hover{text-decoration:underline}
+    .topbar{background:var(--navy);color:#fff}
+    .topbar-inner,.article-wrap,.footer-inner{max-width:1100px;margin:0 auto;padding:18px 22px}
+    .brand{font-weight:800;letter-spacing:.02em}
+    .nav{display:flex;gap:18px;flex-wrap:wrap;margin-top:10px}
+    .nav a{color:#fff;font-size:.95rem}
+    main{background:linear-gradient(#f7f9fc,#fff 260px)}
+    .article-wrap{max-width:880px;padding-top:44px;padding-bottom:56px}
+    .crumb{font-size:.95rem;color:var(--muted);margin-bottom:28px}
+    .article{background:#fff;border:1px solid var(--line);padding:clamp(22px,4vw,46px)}
+    h1{font-size:clamp(2rem,5vw,3.45rem);line-height:1.08;margin:0 0 16px;color:var(--navy)}
+    .meta{display:flex;gap:12px;flex-wrap:wrap;color:var(--muted);font-size:.98rem;margin-bottom:28px}
+    .excerpt{font-size:1.18rem;line-height:1.7;color:#334155;border-left:4px solid var(--red);padding-left:18px;margin:0 0 32px}
+    .content h2,.content h3,.content h4{color:var(--navy);line-height:1.22;margin:34px 0 12px}
+    .content h2{font-size:1.8rem}
+    .content h3{font-size:1.45rem}
+    .content p,.content li{font-size:1.08rem;line-height:1.82}
+    .content p{margin:0 0 18px}
+    .content ul,.content ol{padding-left:24px;margin:0 0 22px}
+    .cta{margin-top:38px;padding:22px;border:1px solid var(--line);background:var(--soft)}
+    .cta strong{display:block;color:var(--navy);font-size:1.2rem;margin-bottom:8px}
+    .cta a{display:inline-block;margin-top:12px;background:var(--red);color:#fff;padding:12px 18px;font-weight:700}
+    footer{border-top:1px solid var(--line);color:var(--muted)}
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">${escapeHtml(config.siteName)}</div>
+      <nav class="nav" aria-label="Primary">
+        <a href="${publicPath("/")}">Home</a>
+        <a href="${publicPath("/best-nda-coaching")}">NDA Coaching</a>
+        <a href="${publicPath("/best-cds-coaching")}">CDS Coaching</a>
+        <a href="${publicPath("/ssb-interview-coaching")}">SSB Coaching</a>
+        <a href="${publicPath("/free-resources")}">Free Resources</a>
+        <a href="${publicPath("/contact-us")}">Contact</a>
+      </nav>
+    </div>
+  </header>
+  <main>
+    <div class="article-wrap">
+      <div class="crumb"><a href="${publicPath("/free-resources")}">Free Resources</a> / Old Blog Archive</div>
+      <article class="article">
+        <h1>${escapeHtml(post.title)}</h1>
+        <div class="meta">
+          ${displayDate ? `<span>${escapeHtml(displayDate)}</span>` : ""}
+          ${timeToRead ? `<span>${timeToRead}</span>` : ""}
+        </div>
+        ${post.excerpt ? `<p class="excerpt">${escapeHtml(post.excerpt)}</p>` : ""}
+        <div class="content">
+          ${rewriteInternalRootPaths(post.contentHtml || "")}
+        </div>
+        <div class="cta">
+          <strong>Need guidance for NDA, CDS or SSB preparation?</strong>
+          <p>Speak with Cavalier Delhi for course details, batches and counselling.</p>
+          <a href="${publicPath("/contact-us")}">Contact Cavalier</a>
+        </div>
+      </article>
+    </div>
+  </main>
+  <footer>
+    <div class="footer-inner">Copyright ${new Date().getFullYear()} Cavalier</div>
+  </footer>
+</body>
+</html>`;
+}
+
 function prepareCustomHtml(html, url) {
   const canonical = `${config.siteUrl}${url === "/" ? "" : url}`;
   let prepared = html;
@@ -261,6 +351,13 @@ function escapeHtml(value) {
     .replaceAll("<", "&lt;")
     .replaceAll(">", "&gt;")
     .replaceAll('"', "&quot;");
+}
+
+function formatDate(value) {
+  if (!value) return "";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "";
+  return date.toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" });
 }
 
 async function readOptionalFile(filePath) {

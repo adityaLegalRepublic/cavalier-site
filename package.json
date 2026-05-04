@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "build": "node scripts/build.mjs",
-    "check": "node scripts/check-urls.mjs"
+    "check": "node scripts/check-urls.mjs",
+    "import:old-blog": "node scripts/import-old-blog.mjs"
   }
 }
