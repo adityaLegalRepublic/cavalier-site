@@ -244,53 +244,14 @@ function oldBlogPostHtml(post) {
   ${isProduction ? "" : '<meta name="robots" content="noindex, nofollow">'}
   <link rel="canonical" href="${canonical}">
   <style>
-    :root{--navy:#0d1f3a;--red:#d71920;--ink:#172033;--muted:#5f6b7a;--line:#e6e9ee;--soft:#f7f9fc}
-    *{box-sizing:border-box}
-    body{margin:0;font-family:Arial,Helvetica,sans-serif;color:var(--ink);background:#fff}
-    a{color:#0b5cab;text-decoration:none}
-    a:hover{text-decoration:underline}
-    .topbar{background:var(--navy);color:#fff}
-    .topbar-inner,.article-wrap,.footer-inner{max-width:1100px;margin:0 auto;padding:18px 22px}
-    .brand{font-weight:800;letter-spacing:.02em}
-    .nav{display:flex;gap:18px;flex-wrap:wrap;margin-top:10px}
-    .nav a{color:#fff;font-size:.95rem}
-    main{background:linear-gradient(#f7f9fc,#fff 260px)}
-    .article-wrap{max-width:880px;padding-top:44px;padding-bottom:56px}
-    .crumb{font-size:.95rem;color:var(--muted);margin-bottom:28px}
-    .article{background:#fff;border:1px solid var(--line);padding:clamp(22px,4vw,46px)}
-    .hero-image{display:block;width:100%;height:auto;margin:0 0 30px;border:1px solid var(--line)}
-    h1{font-size:clamp(2rem,5vw,3.45rem);line-height:1.08;margin:0 0 16px;color:var(--navy)}
-    .meta{display:flex;gap:12px;flex-wrap:wrap;color:var(--muted);font-size:.98rem;margin-bottom:28px}
-    .excerpt{font-size:1.18rem;line-height:1.7;color:#334155;border-left:4px solid var(--red);padding-left:18px;margin:0 0 32px}
-    .content h2,.content h3,.content h4{color:var(--navy);line-height:1.22;margin:34px 0 12px}
-    .content h2{font-size:1.8rem}
-    .content h3{font-size:1.45rem}
-    .content p,.content li{font-size:1.08rem;line-height:1.82}
-    .content p{margin:0 0 18px}
-    .content ul,.content ol{padding-left:24px;margin:0 0 22px}
-    .cta{margin-top:38px;padding:22px;border:1px solid var(--line);background:var(--soft)}
-    .cta strong{display:block;color:var(--navy);font-size:1.2rem;margin-bottom:8px}
-    .cta a{display:inline-block;margin-top:12px;background:var(--red);color:#fff;padding:12px 18px;font-weight:700}
-    footer{border-top:1px solid var(--line);color:var(--muted)}
+    ${oldBlogStyles()}
   </style>
 </head>
 <body>
-  <header class="topbar">
-    <div class="topbar-inner">
-      <div class="brand">${escapeHtml(config.siteName)}</div>
-      <nav class="nav" aria-label="Primary">
-        <a href="${publicPath("/")}">Home</a>
-        <a href="${publicPath("/best-nda-coaching")}">NDA Coaching</a>
-        <a href="${publicPath("/best-cds-coaching")}">CDS Coaching</a>
-        <a href="${publicPath("/ssb-interview-coaching")}">SSB Coaching</a>
-        <a href="${publicPath("/free-resources")}">Free Resources</a>
-        <a href="${publicPath("/contact-us")}">Contact</a>
-      </nav>
-    </div>
-  </header>
+  ${siteHeader()}
   <main>
     <div class="article-wrap">
-      <div class="crumb"><a href="${publicPath("/free-resources")}">Free Resources</a> / Old Blog Archive</div>
+      <div class="crumb"><a href="${publicPath("/free-resources")}">Free Resources</a> / Article</div>
       <article class="article">
         <img class="hero-image" src="${publicPath(imagePath)}" alt="${escapeHtml(post.title)}">
         <h1>${escapeHtml(post.title)}</h1>
@@ -310,11 +271,251 @@ function oldBlogPostHtml(post) {
       </article>
     </div>
   </main>
-  <footer>
-    <div class="footer-inner">Copyright ${new Date().getFullYear()} Cavalier</div>
-  </footer>
+  ${siteFooter()}
 </body>
 </html>`;
+}
+
+function oldBlogStyles() {
+  return `:root{--red:#CC1F1F;--red-dark:#A81818;--red-light:#F5E8E8;--black:#0D0D0D;--dark:#1A1A1A;--gray-900:#1A1A1A;--gray-700:#2A2A2A;--gray-500:#777;--gray-300:#BBB;--gray-100:#F5F5F5;--gray-50:#FAFAFA;--white:#FFFFFF;--border:#E8E8E8;--shadow-sm:0 1px 3px rgba(0,0,0,0.08);--shadow-md:0 4px 16px rgba(0,0,0,0.10);--shadow-lg:0 8px 32px rgba(0,0,0,0.12);--font-display:Georgia,'Times New Roman',serif;--font-body:Arial,Helvetica,sans-serif;--font-mono:'Courier New',monospace}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--font-body);color:var(--gray-900);background:var(--white);font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased}
+a{text-decoration:none;color:inherit}
+a:hover{color:var(--red)}
+img{display:block;max-width:100%}
+.utility-bar{background:#1A1A1A;border-bottom:1px solid #2a2a2a;height:36px;display:flex;align-items:center;padding:0 48px;gap:0}
+.utility-bar-links{display:flex;align-items:center;gap:0;flex:1}
+.utility-bar-links a{font-size:13px;font-weight:500;color:rgba(255,255,255,0.55);padding:0 14px;height:36px;display:flex;align-items:center;border-right:1px solid rgba(255,255,255,0.08);white-space:nowrap}
+.utility-bar-links a:first-child{padding-left:0}
+.utility-bar-links a.ub-highlight{color:var(--red);font-weight:700}
+.utility-bar-phone{margin-left:auto;flex-shrink:0}
+.utility-bar-phone a{font-size:12px;font-weight:700;color:white;display:flex;align-items:center;gap:6px;padding:5px 10px;background:var(--red);border-radius:4px}
+.header{position:sticky;top:0;z-index:100;background:var(--white);border-bottom:1px solid var(--border);box-shadow:var(--shadow-sm)}
+.header-top{display:flex;align-items:center;justify-content:space-between;padding:0 48px;height:64px;max-width:1400px;margin:0 auto}
+.logo{display:flex;align-items:center;gap:12px}
+.logo-mark-old{width:44px;height:44px;background:var(--red);border-radius:6px;display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-size:18px;font-weight:800;color:#fff;letter-spacing:-.5px;flex-shrink:0}
+.logo-text{display:flex;flex-direction:column;line-height:1.2}
+.logo-name{font-family:var(--font-display);font-size:17px;font-weight:700;color:var(--black);letter-spacing:.2px}
+.logo-tagline{font-size:10px;color:var(--gray-500);letter-spacing:1.5px;text-transform:uppercase;font-weight:500}
+.header-right{display:flex;align-items:center;gap:16px}
+.header-social{display:flex;align-items:center;gap:6px}
+.header-social-link{width:30px;height:30px;border-radius:6px;display:flex;align-items:center;justify-content:center;color:var(--gray-500);background:var(--gray-100);border:1px solid var(--border)}
+.header-social-link:hover{background:var(--red);color:white;border-color:var(--red)}
+.header-whatsapp:hover,.header-mobile-wa{background:#25D366!important;border-color:#25D366!important;color:#fff!important}
+.header-ctas{display:flex;align-items:center;gap:10px}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:9px 20px;border-radius:5px;font-size:13px;font-weight:700;font-family:var(--font-body);border:none;letter-spacing:.2px}
+.btn-solid{background:var(--red);color:var(--white);border:1.5px solid var(--red)}
+.btn-solid:hover{background:var(--red-dark);border-color:var(--red-dark);color:#fff}
+.header-nav{border-top:1px solid var(--border);background:var(--gray-50)}
+.nav-inner{display:flex;align-items:center;gap:0;padding:0 48px;max-width:1400px;margin:0 auto;height:42px;overflow-x:auto}
+.nav-link{padding:0 16px;height:42px;display:flex;align-items:center;font-size:14px;font-weight:500;color:var(--gray-700);border-bottom:2px solid transparent;white-space:nowrap}
+.nav-link:hover{color:var(--red);border-bottom-color:var(--red)}
+.nav-divider{width:1px;height:20px;background:var(--border);margin:0 8px;flex-shrink:0}
+main{background:linear-gradient(var(--gray-50),#fff 280px)}
+.article-wrap{max-width:880px;margin:0 auto;padding:44px 22px 56px}
+.crumb{font-size:.95rem;color:var(--gray-500);margin-bottom:28px}
+.crumb a{color:var(--red);font-weight:700}
+.article{background:#fff;border:1px solid var(--border);padding:clamp(22px,4vw,46px)}
+.hero-image{display:block;width:100%;height:auto;margin:0 0 30px;border:1px solid var(--border)}
+h1{font-family:var(--font-display);font-size:clamp(2rem,5vw,3.45rem);line-height:1.08;margin:0 0 16px;color:var(--black);letter-spacing:-.01em}
+.meta{display:flex;gap:12px;flex-wrap:wrap;color:var(--gray-500);font-size:.98rem;margin-bottom:28px}
+.excerpt{font-size:1.18rem;line-height:1.7;color:#334155;border-left:4px solid var(--red);padding-left:18px;margin:0 0 32px}
+.content h2,.content h3,.content h4{color:var(--black);line-height:1.22;margin:34px 0 12px}
+.content h2{font-family:var(--font-display);font-size:1.8rem}
+.content h3{font-size:1.45rem}
+.content p,.content li{font-size:1.08rem;line-height:1.82}
+.content p{margin:0 0 18px}
+.content ul,.content ol{padding-left:24px;margin:0 0 22px}
+.content a{color:var(--red);text-decoration:underline;text-underline-offset:2px}
+.cta{margin-top:38px;padding:22px;border:1px solid var(--border);background:var(--gray-50)}
+.cta strong{display:block;color:var(--black);font-size:1.2rem;margin-bottom:8px}
+.cta p{margin:0}
+.cta a{display:inline-block;margin-top:12px;background:var(--red);color:#fff;padding:12px 18px;font-weight:700;border-radius:5px}
+.footer{background:var(--white);border-top:3px solid var(--red)}
+.footer-inner{max-width:1400px;margin:0 auto}
+.footer-top{padding:36px 48px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);gap:24px;flex-wrap:wrap;background:var(--gray-50)}
+.footer-brand-block{display:flex;align-items:center;gap:14px;flex-shrink:0}
+.footer-brand-text .brand-name{font-family:var(--font-display);font-size:20px;font-weight:700;color:var(--black);line-height:1.2}
+.footer-brand-text .brand-est{font-size:12px;color:var(--red);font-weight:700;margin-top:2px}
+.footer-brand-text .brand-sub{font-size:11px;color:var(--gray-500);margin-top:2px;letter-spacing:.5px}
+.footer-contact-strip{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.footer-contact-item{display:flex;align-items:center;gap:10px;padding:10px 16px;background:#fff;border:1.5px solid var(--border);border-radius:8px}
+.footer-contact-item:hover{border-color:var(--red);box-shadow:var(--shadow-sm)}
+.fci-icon{color:var(--red)}
+.fci-text{display:flex;flex-direction:column;font-size:13px;color:var(--gray-700);line-height:1.25}
+.fci-text strong{font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--gray-500);margin-bottom:2px}
+.footer-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:0;padding:40px 48px}
+.footer-col{padding:0 24px;border-right:1px solid var(--border)}
+.footer-col:first-child{padding-left:0}
+.footer-col:last-child{border-right:none;padding-right:0}
+.footer-col-head{display:flex;align-items:center;gap:8px;margin-bottom:14px}
+.footer-col-head h5{font-size:12px;text-transform:uppercase;letter-spacing:1.5px;color:var(--black)}
+.footer-links{list-style:none}
+.footer-links li{margin-bottom:8px}
+.footer-links a{font-size:14px;color:var(--gray-500)}
+.footer-links a:hover{color:var(--red)}
+.footer-connect-details{display:flex;flex-direction:column;gap:12px}
+.connect-item{display:flex;align-items:flex-start;gap:10px}
+.connect-icon{color:var(--red);flex-shrink:0}
+.connect-text{font-size:13px;color:var(--gray-500);line-height:1.5}
+.connect-text strong{display:block;color:var(--black);font-size:11px;text-transform:uppercase;letter-spacing:1px;margin-bottom:2px}
+.footer-cta-btns{display:flex;flex-direction:column;gap:8px;margin-top:16px}
+.footer-btn-wa,.footer-btn-primary,.footer-btn-secondary{display:flex;align-items:center;justify-content:center;gap:6px;padding:10px 14px;border-radius:6px;font-size:13px;font-weight:700}
+.footer-btn-wa{background:#25D366;color:white}
+.footer-btn-primary{background:var(--red);color:white}
+.footer-btn-secondary{border:1.5px solid var(--border);color:var(--gray-700)}
+.footer-bottom{display:flex;align-items:center;justify-content:space-between;padding:16px 48px;gap:20px;background:var(--gray-50);border-top:1px solid var(--border)}
+.footer-copy{font-size:12px;color:var(--gray-500);font-family:var(--font-mono)}
+.footer-copy span{color:var(--red);font-weight:700}
+.footer-legal{display:flex;gap:20px;flex-wrap:wrap}
+.footer-legal a{font-size:12px;color:var(--gray-500)}
+.footer-legal a:hover{color:var(--red)}
+@media(max-width:1024px){.header-social{display:none}.footer-grid{grid-template-columns:1fr 1fr;gap:28px}.footer-col{border-right:none;padding:0}.footer-col:nth-child(odd){padding-right:18px}.footer-col:nth-child(even){padding-left:18px}}
+@media(max-width:768px){.utility-bar{display:none}.header-top{padding:0 16px;height:56px}.logo-mark-old{width:36px;height:36px;font-size:15px}.logo-name{font-size:14px}.logo-tagline{display:none}.header-right{gap:8px}.header-ctas .btn-solid{padding:9px 14px;font-size:12px}.header-mobile-wa{display:flex!important;width:36px;height:36px;border-radius:6px;align-items:center;justify-content:center;flex-shrink:0}.header-nav{display:none}.article-wrap{padding:28px 16px 44px}.article{border-left:none;border-right:none;padding:22px 0}.footer-top{padding:24px 16px;flex-direction:column;align-items:flex-start}.footer-contact-strip{flex-direction:column;width:100%;gap:10px}.footer-contact-item{width:100%}.footer-grid{grid-template-columns:1fr 1fr;padding:0 16px;gap:0}.footer-col{padding:20px 0!important;border-bottom:1px solid var(--border)}.footer-col:nth-child(odd){padding-right:14px!important}.footer-col:nth-child(even){padding-left:14px!important}.footer-bottom{flex-direction:column;gap:12px;text-align:center;padding:16px}.footer-legal{justify-content:center;gap:12px}}
+@media(max-width:420px){.footer-grid{grid-template-columns:1fr}.footer-col{padding-left:0!important;padding-right:0!important}}`;
+}
+
+function siteHeader() {
+  return `<div class="utility-bar">
+    <div class="utility-bar-links">
+      <a href="${publicPath("/success-stories")}">Success Stories</a>
+      <a href="${publicPath("/career-in-defence-forces")}">Career in Armed Forces</a>
+      <a href="${publicPath("/women-in-defence-forces")}" class="ub-highlight">Women in Armed Forces</a>
+      <a href="${publicPath("/free-resources")}">Free Resources</a>
+      <a href="${publicPath("/contact-us")}">Contact Us</a>
+    </div>
+    <div class="utility-bar-phone"><a href="tel:+919818632779">+91 98186 32779</a></div>
+  </div>
+  <header class="header">
+    <div class="header-top">
+      <a href="${publicPath("/")}" class="logo">
+        <span class="logo-mark-old">TC</span>
+        <span class="logo-text">
+          <span class="logo-name">The Cavalier</span>
+          <span class="logo-tagline">Est. 2001 &middot; Defence Exam Coaching</span>
+        </span>
+      </a>
+      <div class="header-right">
+        <div class="header-social">
+          <a href="https://www.youtube.com/@TheCavalierAcademy" target="_blank" rel="noopener" class="header-social-link" title="YouTube">YT</a>
+          <a href="https://www.instagram.com/cavalier.in/" target="_blank" rel="noopener" class="header-social-link" title="Instagram">IG</a>
+          <a href="https://t.me/TheCavalierOfficial" target="_blank" rel="noopener" class="header-social-link" title="Telegram">TG</a>
+          <a href="https://wa.me/919818632779" target="_blank" rel="noopener" class="header-social-link header-whatsapp" title="WhatsApp">WA</a>
+        </div>
+        <div class="header-ctas">
+          <a href="https://wa.me/919818632779" target="_blank" rel="noopener" class="header-mobile-wa" title="WhatsApp" style="display:none">WA</a>
+          <a href="${publicPath("/contact-us")}" class="btn btn-solid">Enquire &rarr;</a>
+        </div>
+      </div>
+    </div>
+    <nav class="header-nav">
+      <div class="nav-inner">
+        <a href="${publicPath("/best-nda-coaching")}" class="nav-link">NDA</a>
+        <a href="${publicPath("/best-cds-coaching")}" class="nav-link">CDS / OTA</a>
+        <a href="${publicPath("/ssb-interview-coaching")}" class="nav-link">SSB Interview</a>
+        <a href="${publicPath("/afcat-coaching")}" class="nav-link">AFCAT</a>
+        <a href="${publicPath("/capf-coaching")}" class="nav-link">CAPF</a>
+        <a href="${publicPath("/gto-series")}" class="nav-link">GTO Series</a>
+        <div class="nav-divider"></div>
+        <a href="${publicPath("/nda-study-material")}" class="nav-link">NDA Study Material</a>
+        <a href="${publicPath("/cds-ota-study-material")}" class="nav-link">CDS Study Material</a>
+        <a href="${publicPath("/practice-daily")}" class="nav-link">Daily Practice</a>
+        <a href="${publicPath("/defence-news")}" class="nav-link">Defence News</a>
+      </div>
+    </nav>
+  </header>`;
+}
+
+function siteFooter() {
+  return `<footer class="footer">
+    <div class="footer-inner">
+      <div class="footer-top">
+        <div class="footer-brand-block">
+          <span class="logo-mark-old">TC</span>
+          <div class="footer-brand-text">
+            <div class="brand-name">The Cavalier</div>
+            <div class="brand-est">Serving India's Defence Aspirants Since 2001</div>
+            <div class="brand-sub">NDA &middot; CDS &middot; SSB &middot; AFCAT &middot; CAPF &middot; Delhi</div>
+          </div>
+        </div>
+        <div class="footer-contact-strip">
+          <a href="tel:+919818632779" class="footer-contact-item"><span class="fci-icon">Call</span><span class="fci-text"><strong>Call Us</strong>+91 98186 32779</span></a>
+          <a href="https://wa.me/919818632779" target="_blank" rel="noopener" class="footer-contact-item footer-wa"><span class="fci-icon">WA</span><span class="fci-text"><strong>WhatsApp</strong>Message Us</span></a>
+        </div>
+      </div>
+      <div class="footer-grid">
+        <div class="footer-col">
+          <div class="footer-col-head"><div class="footer-col-icon">*</div><h5>Prepare</h5></div>
+          <ul class="footer-links">
+            <li><a href="${publicPath("/best-nda-coaching")}">NDA Coaching</a></li>
+            <li><a href="${publicPath("/best-cds-coaching")}">CDS / OTA Coaching</a></li>
+            <li><a href="${publicPath("/ssb-interview-coaching")}">SSB Interview Coaching</a></li>
+            <li><a href="${publicPath("/afcat-coaching")}">AFCAT Coaching</a></li>
+            <li><a href="${publicPath("/capf-coaching")}">CAPF AC Coaching</a></li>
+            <li><a href="${publicPath("/gto-series")}">GTO Series</a></li>
+            <li><a href="${publicPath("/tes-ssb-coaching")}">TES SSB Coaching</a></li>
+            <li><a href="${publicPath("/nda-foundation-course-after-10th")}">NDA Foundation After 10th</a></li>
+            <li><a href="${publicPath("/upcoming-courses-cavalier-delhi")}">Upcoming Courses</a></li>
+            <li><a href="${publicPath("/about-us")}">About Us</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <div class="footer-col-head"><div class="footer-col-icon">*</div><h5>Study</h5></div>
+          <ul class="footer-links">
+            <li><a href="${publicPath("/nda-study-material")}">NDA Study Material</a></li>
+            <li><a href="${publicPath("/cds-ota-study-material")}">CDS OTA Study Material</a></li>
+            <li><a href="${publicPath("/practice-daily/nda-exam")}">NDA Daily Practice</a></li>
+            <li><a href="${publicPath("/practice-daily/cds-ota-exam")}">CDS Daily Practice</a></li>
+            <li><a href="${publicPath("/practice-daily/ssb-interview")}">SSB Daily Practice</a></li>
+            <li><a href="${publicPath("/nda-pyq-answer-key")}">NDA PYQ Answer Key</a></li>
+            <li><a href="${publicPath("/cds-pyq-answer-key")}">CDS PYQ Answer Key</a></li>
+            <li><a href="${publicPath("/nda-cds-medical-standards")}">Medical Standards</a></li>
+            <li><a href="${publicPath("/age-calculator")}">NDA CDS Age Calculator</a></li>
+            <li><a href="${publicPath("/free-resources")}">Free Resources</a></li>
+            <li><a href="${publicPath("/faq")}">FAQ</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <div class="footer-col-head"><div class="footer-col-icon">*</div><h5>Stay Updated</h5></div>
+          <ul class="footer-links">
+            <li><a href="${publicPath("/nda-current-affairs")}">NDA Current Affairs</a></li>
+            <li><a href="${publicPath("/cds-capf-current-affair")}">CDS CAPF Current Affairs</a></li>
+            <li><a href="${publicPath("/ssb-current-affairs")}">SSB Current Affairs</a></li>
+            <li><a href="${publicPath("/defence-news")}">Defence News</a></li>
+            <li><a href="${publicPath("/exam-notifications")}">Exam Notifications</a></li>
+            <li><a href="${publicPath("/blog/categories/nda-preparation")}">NDA Preparation Blog</a></li>
+            <li><a href="${publicPath("/blog/categories/cds-exam-prep")}">CDS Exam Blog</a></li>
+            <li><a href="${publicPath("/blog/categories/ssb-interview-prep")}">SSB Interview Blog</a></li>
+            <li><a href="${publicPath("/free-resources")}">All Articles</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <div class="footer-col-head"><div class="footer-col-icon">*</div><h5>Connect</h5></div>
+          <div class="footer-connect-details">
+            <div class="connect-item"><span class="connect-icon">Map</span><div class="connect-text"><strong>Address</strong>C-73, Inner Ring Road, Marble Market,<br>Sharda Puri, Rajouri Garden,<br>New Delhi - 110015</div></div>
+            <div class="connect-item"><span class="connect-icon">Call</span><div class="connect-text"><strong>Phone / WhatsApp</strong><a href="tel:+919818632779">+91 98186 32779</a></div></div>
+            <div class="connect-item"><span class="connect-icon">@</span><div class="connect-text"><strong>Email</strong>info@cavalier.in</div></div>
+            <div class="connect-item"><span class="connect-icon">Time</span><div class="connect-text"><strong>Hours</strong>Mon - Sat: 9AM to 7PM</div></div>
+          </div>
+          <div class="footer-cta-btns">
+            <a href="https://wa.me/919818632779" target="_blank" rel="noopener" class="footer-btn-wa">WhatsApp Us</a>
+            <a href="tel:+919818632779" class="footer-btn-secondary">Call: 98186 32779</a>
+            <a href="${publicPath("/contact-us")}" class="footer-btn-primary">Enquire Now &rarr;</a>
+          </div>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <div class="footer-copy">&copy; 2026 <span>The Cavalier</span> &middot; cavalier.in &middot; Serving Defence Aspirants Since <span>2001</span></div>
+        <div class="footer-legal">
+          <a href="${publicPath("/privacy-policy")}">Privacy Policy</a>
+          <a href="${publicPath("/terms-conditions")}">Terms & Conditions</a>
+          <a href="${publicPath("/refund-policy")}">Refund Policy</a>
+          <a href="${publicPath("/legal-disclaimer")}">Legal Disclaimer</a>
+        </div>
+      </div>
+    </div>
+  </footer>`;
 }
 
 async function copyAssets() {
