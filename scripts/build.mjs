@@ -119,6 +119,7 @@ const dataFiles = {
   practiceCds: JSON.parse(await readFile(path.join(root, "data/practice-cds.json"), "utf8")),
   practiceSsb: JSON.parse(await readFile(path.join(root, "data/practice-ssb.json"), "utf8")),
   defenceNews: JSON.parse(await readFile(path.join(root, "data/defence-news.json"), "utf8")),
+  currentAffairsPdfs: JSON.parse(await readFile(path.join(root, "data/current-affairs-pdfs.json"), "utf8")),
   oldBlog: JSON.parse(await readOptionalFile(path.join(root, "content/old-blog/posts.json")) || "[]")
 };
 
@@ -139,7 +140,11 @@ await copyAssets();
 
 for (const [url, title] of [...allPages, ...generatedUrls]) {
   const customHtml = await customHtmlForUrl(url);
-  if (customHtml) {
+  if (url === "/nda-current-affairs") {
+    await writePage(url, currentAffairsPageHtml({ url, title, exam: "nda" }));
+  } else if (url === "/cds-capf-current-affair") {
+    await writePage(url, currentAffairsPageHtml({ url, title, exam: "cds-capf" }));
+  } else if (customHtml) {
     await writePage(url, prepareCustomHtml(customHtml, url));
   } else if (url.startsWith("/post/")) {
     await writePage(url, oldBlogPostHtml(dataFiles.oldBlog.find((post) => post.url === url)));
@@ -162,7 +167,65 @@ function listingFor(url) {
   if (url === "/practice-daily/ssb-interview") return listItems(dataFiles.practiceSsb, "topic");
   if (url === "/ssb-current-affairs") return listItems(dataFiles.practiceSsb, "topic");
   if (url === "/defence-news") return listItems(dataFiles.defenceNews);
+  if (url === "/nda-current-affairs") return currentAffairsListing("nda");
+  if (url === "/cds-capf-current-affair") return currentAffairsListing("cds-capf");
   return `<p>This page is ready for final Cavalier content.</p>`;
+}
+
+function currentAffairsListing(exam) {
+  const isNda = exam === "nda";
+  const title = isNda ? "NDA Current Affairs PDF" : "CDS & CAPF Current Affairs PDF";
+  const relatedTitle = isNda ? "NDA GAT current affairs" : "CDS GK and CAPF AC current affairs";
+  const entries = currentAffairsItems(exam);
+  const alternateUrl = isNda ? "/cds-capf-current-affair" : "/nda-current-affairs";
+  const alternateText = isNda ? "CDS & CAPF Current Affairs" : "NDA Current Affairs";
+
+  return `
+    <section class="ca-page">
+      <p class="ca-eyebrow">Weekly PDF Archive</p>
+      <p class="ca-intro">${escapeHtml(title)} downloads for defence aspirants. This page is updated weekly from Cavalier PDF material and keeps only the latest 6 months visible.</p>
+      <div class="ca-rule">
+        <strong>Update rule:</strong> When a new weekly PDF is added, older PDFs beyond 6 months are automatically removed from this page during build.
+      </div>
+      ${entries.length ? `
+        <div class="ca-list">
+          ${entries.map((item) => currentAffairsCard(item, relatedTitle)).join("")}
+        </div>
+      ` : `
+        <div class="ca-empty">
+          <h2>Weekly PDFs will appear here</h2>
+          <p>No ${escapeHtml(title)} file has been uploaded yet. Once the first PDF is added, the latest downloadable archive will appear on this page.</p>
+        </div>
+      `}
+      <div class="ca-related">
+        <a href="${publicPath("/free-resources")}">Free Resources</a>
+        <a href="${publicPath(alternateUrl)}">${escapeHtml(alternateText)}</a>
+        <a href="${publicPath("/exam-notifications")}">Exam Notifications</a>
+      </div>
+    </section>
+  `;
+}
+
+function currentAffairsCard(item, relatedTitle) {
+  const title = item.title || `${relatedTitle} - Week of ${formatDate(item.date)}`;
+  return `
+    <article class="ca-card">
+      <div class="ca-card-top">
+        <h2>${escapeHtml(title)}</h2>
+        <span class="ca-date">${escapeHtml(formatDate(item.date))}</span>
+      </div>
+      <p>${escapeHtml(item.description || `Download the weekly ${relatedTitle} PDF prepared for exam revision.`)}</p>
+      <a class="ca-download" href="${publicPath(item.pdf)}" download>Download PDF</a>
+    </article>
+  `;
+}
+
+function currentAffairsItems(exam) {
+  const cutoff = new Date();
+  cutoff.setMonth(cutoff.getMonth() - 6);
+  return dataFiles.currentAffairsPdfs
+    .filter((item) => item.exam === exam && item.pdf && item.date && new Date(item.date) >= cutoff)
+    .sort((a, b) => new Date(b.date) - new Date(a.date));
 }
 
 function listItems(items, label = "title") {
@@ -270,6 +333,66 @@ function oldBlogPostHtml(post) {
           <a href="${publicPath("/contact-us")}">Contact Cavalier</a>
         </div>
       </article>
+    </div>
+  </main>
+  ${siteFooter()}
+</body>
+</html>`;
+}
+
+function currentAffairsPageHtml({ url, title, exam }) {
+  const canonical = `${config.siteUrl}${url}`;
+  const description = exam === "nda"
+    ? "Download weekly NDA current affairs PDFs by The Cavalier. Updated weekly and limited to the latest 6 months for NDA exam revision."
+    : "Download weekly CDS and CAPF current affairs PDFs by The Cavalier. Updated weekly and limited to the latest 6 months for CDS GK and CAPF AC revision.";
+
+  return `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>${escapeHtml(title)} PDF Downloads | ${escapeHtml(config.siteName)}</title>
+  <meta name="description" content="${escapeHtml(description)}">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="${escapeHtml(title)} PDF Downloads">
+  <meta property="og:description" content="${escapeHtml(description)}">
+  <meta property="og:url" content="${canonical}">
+  <meta name="twitter:card" content="summary">
+  ${isProduction ? "" : '<meta name="robots" content="noindex, nofollow">'}
+  <link rel="canonical" href="${canonical}">
+  <style>
+    ${oldBlogStyles()}
+    .ca-shell{max-width:980px;margin:0 auto;padding:42px 22px 58px}
+    .ca-shell .crumb{margin-bottom:24px}
+    .ca-heading{font-family:var(--font-display);font-size:clamp(2.2rem,5vw,4rem);line-height:1.05;color:var(--black);margin:0 0 14px;letter-spacing:-.02em}
+    .ca-shell .ca-page{background:#fff;border:1px solid var(--border);padding:clamp(22px,4vw,38px)}
+    .ca-shell .ca-eyebrow{font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--red);margin:0 0 10px}
+    .ca-shell .ca-intro{font-size:18px;line-height:1.75;color:#334155;margin:0 0 18px}
+    .ca-shell .ca-rule{background:#fff7ed;border:1px solid #fed7aa;border-radius:8px;padding:14px 16px;color:#7c2d12;margin:0 0 22px;font-size:15px;line-height:1.6}
+    .ca-shell .ca-list{display:grid;gap:14px;margin-top:20px}
+    .ca-shell .ca-card{border:1px solid var(--border);border-radius:8px;padding:18px;background:#fff;display:grid;gap:12px}
+    .ca-shell .ca-card-top{display:flex;justify-content:space-between;gap:16px;align-items:flex-start}
+    .ca-shell .ca-card h2{font-family:var(--font-display);font-size:24px;line-height:1.25;margin:0;color:var(--black)}
+    .ca-shell .ca-date{font-size:13px;color:var(--gray-500);font-weight:800;white-space:nowrap}
+    .ca-shell .ca-card p{font-size:15px;line-height:1.7;color:#475569;margin:0}
+    .ca-shell .ca-download{display:inline-flex;width:max-content;background:var(--red);color:#fff;padding:11px 17px;border-radius:6px;font-weight:800;text-decoration:none}
+    .ca-shell .ca-download:hover{background:var(--red-dark);color:#fff}
+    .ca-shell .ca-empty{border:1px dashed #cbd5e1;border-radius:8px;padding:28px;background:#f8fafc}
+    .ca-shell .ca-empty h2{font-family:var(--font-display);margin:0 0 8px;font-size:26px}
+    .ca-shell .ca-empty p{margin:0;color:#475569;font-size:16px;line-height:1.7}
+    .ca-shell .ca-related{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
+    .ca-shell .ca-related a{border:1px solid var(--border);border-radius:6px;padding:9px 13px;color:#0f172a;text-decoration:none;font-weight:800}
+    .ca-shell .ca-related a:hover{border-color:var(--red);color:var(--red)}
+    @media(max-width:640px){.ca-shell{padding:28px 16px 44px}.ca-shell .ca-page{border-left:none;border-right:none;padding:22px 0}.ca-shell .ca-card-top{display:block}.ca-shell .ca-date{display:block;margin-top:6px}.ca-shell .ca-intro{font-size:16px}}
+  </style>
+</head>
+<body>
+  ${siteHeader()}
+  <main>
+    <div class="ca-shell">
+      <div class="crumb"><a href="${publicPath("/free-resources")}">Free Resources</a> / Current Affairs</div>
+      <h1 class="ca-heading">${escapeHtml(title)} PDF Downloads</h1>
+      ${currentAffairsListing(exam)}
     </div>
   </main>
   ${siteFooter()}
