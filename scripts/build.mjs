@@ -6,6 +6,7 @@ const dist = path.join(root, "dist");
 const config = JSON.parse(await readFile(path.join(root, "site.config.json"), "utf8"));
 const isProduction = process.env.CAVALIER_ENV === "production";
 const basePath = process.env.CAVALIER_BASE_PATH || "";
+const leadEndpoint = "https://script.google.com/macros/s/AKfycbzTYAn3Z_PH0u7IRezwOarSyrBFsxau2cUjhykYvw6RNkIAkpWDoyjSpZLBa1Xrw_TXnQ/exec";
 
 const existingPages = [
   ["/", "Cavalier"],
@@ -539,7 +540,97 @@ function prepareCustomHtml(html, url) {
   if (isProduction) {
     prepared = prepared.replace(/\s*<meta name="robots" content="noindex, nofollow">\n?/g, "\n");
   }
+  prepared = injectLeadCapture(prepared);
   return rewriteInternalRootPaths(prepared);
+}
+
+function injectLeadCapture(html) {
+  if (!html.includes("<form") || html.includes("data-cavalier-lead-endpoint")) return html;
+  return html.replace("</body>", `${leadCaptureScript()}\n</body>`);
+}
+
+function leadCaptureScript() {
+  return `<script data-cavalier-lead-endpoint="${leadEndpoint}">
+(function () {
+  var endpoint = document.currentScript.getAttribute("data-cavalier-lead-endpoint");
+  if (!endpoint) return;
+
+  document.addEventListener("submit", function (event) {
+    var form = event.target;
+    if (!form || form.tagName !== "FORM" || !isLeadForm(form)) return;
+    if (form.dataset.cavalierLeadBusy === "1") return;
+
+    form.dataset.cavalierLeadBusy = "1";
+    window.setTimeout(function () {
+      delete form.dataset.cavalierLeadBusy;
+    }, 4000);
+
+    var payload = buildLeadPayload(form);
+    try {
+      fetch(endpoint, {
+        method: "POST",
+        mode: "no-cors",
+        keepalive: true,
+        body: payload
+      }).catch(function () {});
+    } catch (error) {}
+  }, true);
+
+  function isLeadForm(form) {
+    return !!(
+      form.matches(".cavalier-form") ||
+      form.closest(".hero-form-box") ||
+      form.querySelector("[name='phone'], [name='mobile'], [name='whatsapp'], input[type='tel']")
+    );
+  }
+
+  function buildLeadPayload(form) {
+    var original = new FormData(form);
+    var payload = new FormData();
+    var page = new URLSearchParams(window.location.search);
+
+    payload.append("name", firstValue(original, form, ["name", "full_name", "fullname"], "[id*='name'], input[type='text']"));
+    payload.append("phone", firstValue(original, form, ["phone", "mobile", "whatsapp"], "input[type='tel'], [id*='phone'], [id*='mobile'], [id*='whatsapp']"));
+    payload.append("email", firstValue(original, form, ["email"], "input[type='email'], [id*='email']"));
+    payload.append("course", firstValue(original, form, ["course", "exam", "program", "interested_in"], "[id*='course'], [id*='exam'], [id*='batch'], select"));
+    payload.append("city", firstValue(original, form, ["city", "location"], "[id*='city'], [id*='location']"));
+    payload.append("message", messageValue(original, form));
+    payload.append("page_title", document.title || "");
+    payload.append("page_url", window.location.href);
+    payload.append("form_id", form.id || form.getAttribute("name") || form.className || "cavalier-form");
+    payload.append("utm_source", page.get("utm_source") || "");
+    payload.append("utm_medium", page.get("utm_medium") || "");
+    payload.append("utm_campaign", page.get("utm_campaign") || "");
+    payload.append("user_agent", navigator.userAgent || "");
+
+    return payload;
+  }
+
+  function firstValue(data, form, names, fallbackSelector) {
+    for (var i = 0; i < names.length; i += 1) {
+      var value = data.get(names[i]);
+      if (value) return String(value).trim();
+    }
+    var field = fallbackSelector ? form.querySelector(fallbackSelector) : null;
+    if (field && field.value) return field.value.trim();
+    return "";
+  }
+
+  function messageValue(data, form) {
+    var message = String(data.get("message") || "").trim();
+    if (!message) {
+      var messageField = form.querySelector("textarea[name='message'], textarea[id*='message']");
+      if (messageField && messageField.value) message = messageField.value.trim();
+    }
+    var extras = [];
+    data.forEach(function (value, key) {
+      if (!value || ["name", "full_name", "fullname", "phone", "mobile", "whatsapp", "email", "course", "exam", "program", "interested_in", "city", "location", "message", "timestamp"].indexOf(key) !== -1) return;
+      extras.push(key + ": " + value);
+    });
+    return extras.length ? (message ? message + "\\n" : "") + extras.join("\\n") : message;
+  }
+})();
+</script>`;
 }
 
 function sitemapXml(urls) {
