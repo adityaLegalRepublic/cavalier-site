@@ -1,0 +1,32 @@
+{
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  "name": "cavalier-admin",
+  "main": "src/index.js",
+  "compatibility_date": "2026-05-17",
+  "workers_dev": true,
+  "vars": {
+    "GITHUB_OWNER": "adityaLegalRepublic",
+    "GITHUB_REPO": "cavalier-site",
+    "GITHUB_BRANCH": "main",
+    "PUBLIC_SITE_DEPLOY_HOOK": "",
+    "CORS_ORIGIN": "https://admin.cavalier.in"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "cavalier_admin",
+      "database_id": "bbe10541-a416-496d-a623-222513bf6d11",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "R2",
+      "bucket_name": "cavalier-assets"
+    }
+  ],
+  "observability": {
+    "enabled": true,
+    "head_sampling_rate": 1
+  }
+}
